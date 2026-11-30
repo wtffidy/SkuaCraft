@@ -1,6 +1,8 @@
 package io.github.wtffidy.skuacraft.client;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -9,6 +11,7 @@ import java.util.function.Consumer;
  */
 public final class PlayerHostLauncher {
     public static final String DEFAULT_ACCOUNT_ID = "default";
+    private static final Map<String, LaunchResult> SESSIONS = new ConcurrentHashMap<>();
 
     private PlayerHostLauncher() {
     }
@@ -18,9 +21,29 @@ public final class PlayerHostLauncher {
     }
 
     public static void ensureRunning(String accountId, Consumer<LaunchResult> callback) {
-        PlayerHostManager.ensureRunning(accountId, result -> callback.accept(
-                new LaunchResult(result.success(), result.pageUrl(), result.controlUrl(), result.controlToken(), result.message())
-        ));
+        PlayerHostManager.ensureRunning(accountId, result -> {
+            LaunchResult launchResult = new LaunchResult(
+                    result.success(),
+                    result.pageUrl(),
+                    result.controlUrl(),
+                    result.controlToken(),
+                    result.message()
+            );
+
+            if (launchResult.success()) {
+                SESSIONS.put(accountId, launchResult);
+            } else {
+                SESSIONS.remove(accountId);
+            }
+
+            if (callback != null) {
+                callback.accept(launchResult);
+            }
+        });
+    }
+
+    public static LaunchResult getSession(String accountId) {
+        return accountId == null || accountId.isBlank() ? null : SESSIONS.get(accountId);
     }
 
     /**
@@ -44,11 +67,13 @@ public final class PlayerHostLauncher {
     }
 
     public static void stop(String accountId) {
+        SESSIONS.remove(accountId);
         SkuaPlayerBrowserSession.close(accountId);
         PlayerHostManager.stop(accountId);
     }
 
     public static void stop() {
+        SESSIONS.clear();
         SkuaPlayerBrowserSession.closeAll();
         PlayerHostManager.stopAll();
     }
