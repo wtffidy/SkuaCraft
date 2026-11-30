@@ -38,7 +38,7 @@ public final class SkuaConsoleItem extends Item {
         String accountId = getAccountId(stack);
         return PlayerHostLauncher.DEFAULT_ACCOUNT_ID.equals(accountId)
                 ? "Default Account"
-                : "Account " + accountId.substring(0, Math.min(8, accountId.length())).toUpperCase(java.util.Locale.ROOT);
+                : "Skua Account";
     }
 
     public static String assignAccountId(ItemStack stack) {
