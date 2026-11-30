@@ -137,8 +137,7 @@ public final class SkuaPlayerBrowserSession {
             return profileName;
         }
 
-        return "Account " + accountId.substring(0, Math.min(8, accountId.length()))
-                .toUpperCase(java.util.Locale.ROOT);
+        return "Skua Account";
     }
 
     public static synchronized List<String> getAccountIds() {
