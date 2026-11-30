@@ -32,6 +32,14 @@ import net.minecraftforge.registries.RegistryObject;
 public final class SkuaCraft {
     public static final String MOD_ID = "skuacraft";
 
+    static {
+        // Rinku configures jcef.path, which makes JCEF select its dedicated native
+        // message-pump thread by default. Use JCEF's supported AWT-managed pump for
+        // the embedded Minecraft client unless the launcher explicitly overrides it.
+        if (System.getProperty("jcef.external_message_pump") == null)
+            System.setProperty("jcef.external_message_pump", "false");
+    }
+
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
