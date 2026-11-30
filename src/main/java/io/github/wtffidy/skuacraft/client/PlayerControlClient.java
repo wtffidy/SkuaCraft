@@ -61,11 +61,16 @@ public final class PlayerControlClient {
         request("POST", endpoint, body, callback);
     }
 
-    private static void request(String method, String endpoint, JsonObject body, Consumer<JsonElement> callback) {
-        String baseUrl = controlUrl;
-        String token = controlToken;
+    public static void getStatus(String baseUrl, String token, Consumer<JsonElement> callback) {
+        request(baseUrl, token, "GET", "status", null, callback);
+    }
 
-        if (baseUrl.isBlank() || token.isBlank()) {
+    private static void request(String method, String endpoint, JsonObject body, Consumer<JsonElement> callback) {
+        request(controlUrl, controlToken, method, endpoint, body, callback);
+    }
+
+    private static void request(String baseUrl, String token, String method, String endpoint, JsonObject body, Consumer<JsonElement> callback) {
+        if (baseUrl == null || token == null || baseUrl.isBlank() || token.isBlank()) {
             dispatch(callback, error("The embedded Skua host is not connected."));
             return;
         }
