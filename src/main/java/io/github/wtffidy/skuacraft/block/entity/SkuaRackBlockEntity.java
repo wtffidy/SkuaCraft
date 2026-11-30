@@ -43,7 +43,8 @@ public final class SkuaRackBlockEntity extends BlockEntity implements Container 
         }
 
         String accountId = SkuaConsoleItem.assignAccountId(controller);
-        boolean duplicateAccount = SkuaConsoleItem.hasOtherConsoleWithAccountId(player, controller, accountId)
+        boolean duplicateAccount = player.getAbilities().instabuild
+                || SkuaConsoleItem.hasOtherConsoleWithAccountId(player, controller, accountId)
                 || items.stream().anyMatch(stored -> !stored.isEmpty()
                         && accountId.equals(SkuaConsoleItem.getAccountId(stored)));
 
