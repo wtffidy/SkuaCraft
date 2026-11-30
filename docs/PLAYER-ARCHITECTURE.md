@@ -18,6 +18,8 @@ implementation fg.deobf('curse.maven:rinku-1366156:8745377')
 
 The game instance must contain the Rinku library mod; its native Chromium runtime is downloaded and cached on first launch when required.
 
+SkuaCraft defaults JCEF to its AWT-managed message pump by setting `jcef.external_message_pump=false` during mod class initialization. JCEF otherwise infers externally driven pumping from the configured `jcef.path` and creates a dedicated `JCEF-Lifecycle` executor. An explicit JVM setting takes precedence, so `-Djcef.external_message_pump=true` can still be used for targeted diagnostics.
+
 ### MVS v1.0.6 player runtime
 
 The MVS source is pinned as the vendor/MVS Git submodule. The .NET host references only Skua.Core and Skua.Flash.Ruffle, not the Avalonia desktop application.
