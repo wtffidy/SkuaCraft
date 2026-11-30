@@ -14,6 +14,7 @@ public final class SkuaPlayerBrowserSession {
     private static final int BACKGROUND_HEIGHT = 276;
     private static final Map<String, BrowserSession> BROWSERS = new HashMap<>();
     private static final Map<String, String> PROFILE_NAMES = new HashMap<>();
+    private static final Map<String, String> GAME_USERNAMES = new HashMap<>();
 
     private SkuaPlayerBrowserSession() {
     }
@@ -109,9 +110,25 @@ public final class SkuaPlayerBrowserSession {
         PROFILE_NAMES.put(accountId, profileName.strip());
     }
 
+    public static synchronized void setGameUsername(String accountId, String username) {
+        if (accountId == null || accountId.isBlank() || username == null || username.isBlank()) {
+            return;
+        }
+
+        GAME_USERNAMES.put(accountId, username.strip());
+    }
+
     public static synchronized String getProfileName(String accountId) {
-        if (accountId == null || accountId.isBlank()
-                || PlayerHostLauncher.DEFAULT_ACCOUNT_ID.equals(accountId)) {
+        if (accountId == null || accountId.isBlank()) {
+            return "Default Account";
+        }
+
+        String gameUsername = GAME_USERNAMES.get(accountId);
+        if (gameUsername != null && !gameUsername.isBlank()) {
+            return gameUsername;
+        }
+
+        if (PlayerHostLauncher.DEFAULT_ACCOUNT_ID.equals(accountId)) {
             return "Default Account";
         }
 
