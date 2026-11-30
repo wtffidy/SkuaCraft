@@ -2,6 +2,7 @@ package io.github.wtffidy.skuacraft.client;
 
 import de.keksuccino.rinku.Rinku;
 import de.keksuccino.rinku.RinkuBrowser;
+import io.github.wtffidy.skuacraft.item.SkuaConsoleItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,8 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.item.ItemStack;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
 public final class SkuaPlayerScreen extends Screen {
@@ -27,6 +31,7 @@ public final class SkuaPlayerScreen extends Screen {
     private static final int RED = 0xFFFF777D;
 
     private final SkuaToolsPanel toolsPanel = new SkuaToolsPanel();
+    private final Set<String> inventoryAccountsStarted = new HashSet<>();
     private String accountId;
     private String profileName;
     private RinkuBrowser browser;
@@ -119,6 +124,8 @@ public final class SkuaPlayerScreen extends Screen {
             tryOpenPlayer();
         });
 
+        discoverInventoryAccounts();
+
         if (browser != null) {
             browser.setFocus(true);
             resizeBrowser();
@@ -201,6 +208,10 @@ public final class SkuaPlayerScreen extends Screen {
         layoutBrowser();
         resizeBrowser();
 
+        if (minecraft.player != null && minecraft.player.tickCount % 20 == 0) {
+            discoverInventoryAccounts();
+        }
+
         if (browser != null && browser.isTextureReady()
                 && status.startsWith("SKUA PLAYER ONLINE")) {
             status = "SKUA PLAYER ONLINE  /  LIVE GAME VIEW";
@@ -266,6 +277,46 @@ public final class SkuaPlayerScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
+    /**
+     * Finds additional handheld profiles in the player's inventory and starts
+     * their hidden game browsers so they are ready when the player switches tabs.
+     */
+    private void discoverInventoryAccounts() {
+        if (minecraft.player == null) {
+            return;
+        }
+
+        for (ItemStack stack : minecraft.player.getInventory().items) {
+            discoverInventoryAccount(stack);
+        }
+
+        discoverInventoryAccount(minecraft.player.getOffhandItem());
+    }
+
+    private void discoverInventoryAccount(ItemStack stack) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof SkuaConsoleItem)) {
+            return;
+        }
+
+        String discoveredAccountId = SkuaConsoleItem.getAccountId(stack);
+        if (discoveredAccountId.equals(PlayerHostLauncher.DEFAULT_ACCOUNT_ID)
+                || discoveredAccountId.equals(accountId)
+                || !inventoryAccountsStarted.add(discoveredAccountId)) {
+            return;
+        }
+
+        String discoveredProfileName = SkuaConsoleItem.getProfileName(stack);
+        SkuaPlayerBrowserSession.setProfileName(discoveredAccountId, discoveredProfileName);
+        PlayerHostLauncher.ensureRunningInBackground(discoveredAccountId, result -> {
+            if (!result.success()) {
+                minecraft.gui.setOverlayMessage(
+                        Component.literal("Skua account " + discoveredProfileName + ": " + result.message()),
+                        false
+                );
+            }
+        });
+    }
+
     private List<String> getAccountTabIds() {
         java.util.LinkedHashSet<String> accountIds = new java.util.LinkedHashSet<>();
         accountIds.addAll(PlayerHostLauncher.getRunningAccountIds());
@@ -321,14 +372,16 @@ public final class SkuaPlayerScreen extends Screen {
         return null;
     }
 
-    private void cycleAccount() {
+    private void cycleAccount(boolean backwards) {
         List<String> accountIds = getAccountTabIds();
         if (accountIds.size() < 2) {
+            status = "NO OTHER SKUA ACCOUNTS LOADED";
             return;
         }
 
         int currentIndex = accountIds.indexOf(accountId);
-        int nextIndex = (currentIndex + 1) % accountIds.size();
+        int direction = backwards ? -1 : 1;
+        int nextIndex = Math.floorMod(currentIndex + direction, accountIds.size());
         selectAccount(accountIds.get(nextIndex));
     }
 
@@ -517,8 +570,10 @@ public final class SkuaPlayerScreen extends Screen {
             return true;
         }
 
-        if (keyCode == GLFW.GLFW_KEY_TAB && (modifiers & GLFW.GLFW_MOD_CONTROL) != 0) {
-            cycleAccount();
+        boolean controlDown = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0 || Screen.hasControlDown();
+        boolean shiftDown = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0 || Screen.hasShiftDown();
+        if (keyCode == GLFW.GLFW_KEY_TAB && controlDown) {
+            cycleAccount(shiftDown);
             return true;
         }
 
@@ -538,6 +593,11 @@ public final class SkuaPlayerScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_TAB
+                && ((modifiers & GLFW.GLFW_MOD_CONTROL) != 0 || Screen.hasControlDown())) {
+            return true;
+        }
+
         if (toolsPanel.isOpen()) {
             return true;
         }
