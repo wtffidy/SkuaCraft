@@ -12,6 +12,7 @@ $JdkVersion = "17.0.21.1+2"
 $JdkDistributionName = "jdk-$JdkVersion"
 $DistributionName = "gradle-$GradleVersion"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$BuildStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
 function Add-UniquePath {
     param(
@@ -473,7 +474,7 @@ Write-Host "[OK] Gradle: $GradlePath" -ForegroundColor Green
 Write-Host ""
 Write-Host "[SKUA] Running Gradle build..." -ForegroundColor Cyan
 
-$GradleArguments = @("build", "--no-daemon")
+$GradleArguments = @("build")
 if (-not [string]::IsNullOrWhiteSpace($ProjectVersion)) {
     $VersionPattern = '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-(alpha|beta)\.[1-9]\d*)?$'
     if ($ProjectVersion -notmatch $VersionPattern) {
@@ -484,6 +485,7 @@ if (-not [string]::IsNullOrWhiteSpace($ProjectVersion)) {
     Write-Host "[SKUA] Building release version $ProjectVersion." -ForegroundColor Cyan
 }
 
+$GradleStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 Push-Location $ProjectRoot
 try {
     & $GradlePath @GradleArguments
@@ -491,7 +493,10 @@ try {
 }
 finally {
     Pop-Location
+    $GradleStopwatch.Stop()
 }
+
+Write-Host "[TIME] Gradle build: $($GradleStopwatch.Elapsed.ToString('mm\:ss'))" -ForegroundColor DarkGray
 
 if ($BuildExitCode -ne 0) {
     throw "Gradle build failed with exit code $BuildExitCode."
@@ -539,8 +544,17 @@ if (-not (Get-Command dotnet.exe -ErrorAction SilentlyContinue) -and
 
 Write-Host ""
 Write-Host "[SKUA] Publishing Windows x64 PlayerHost..." -ForegroundColor Cyan
-& $PlayerHostPublishScript -Configuration "Release" -Runtime "win-x64"
-if ($LASTEXITCODE -ne 0) {
+$PlayerHostStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
+try {
+    & $PlayerHostPublishScript -Configuration "Release" -Runtime "win-x64"
+    $PlayerHostExitCode = $LASTEXITCODE
+}
+finally {
+    $PlayerHostStopwatch.Stop()
+    Write-Host "[TIME] PlayerHost publish: $($PlayerHostStopwatch.Elapsed.ToString('mm\:ss'))" -ForegroundColor DarkGray
+}
+
+if ($PlayerHostExitCode -ne 0) {
     throw "PlayerHost publish failed with exit code $LASTEXITCODE."
 }
 
@@ -753,6 +767,8 @@ elseif (-not $SkipPrompts) {
 }
 
 Write-Host ""
+$BuildStopwatch.Stop()
+Write-Host "[TIME] Total build: $($BuildStopwatch.Elapsed.ToString('mm\:ss'))" -ForegroundColor DarkGray
 Write-Host "[SUCCESS] SkuaCraft and PlayerHost build completed." -ForegroundColor Green
 Write-Host "Mod JAR output: $DistributionDirectory"
 Write-Host "PlayerHost output: $PlayerHostPublishDirectory"
