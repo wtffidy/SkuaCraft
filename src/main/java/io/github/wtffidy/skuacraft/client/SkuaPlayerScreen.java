@@ -32,6 +32,7 @@ public final class SkuaPlayerScreen extends Screen {
 
     private final SkuaToolsPanel toolsPanel = new SkuaToolsPanel();
     private final Set<String> inventoryAccountsStarted = new HashSet<>();
+    private final Set<String> accountStatusRequests = new HashSet<>();
     private String accountId;
     private String profileName;
     private RinkuBrowser browser;
@@ -211,6 +212,9 @@ public final class SkuaPlayerScreen extends Screen {
         if (minecraft.player != null && minecraft.player.tickCount % 20 == 0) {
             discoverInventoryAccounts();
         }
+        if (minecraft.player != null && minecraft.player.tickCount % 40 == 0) {
+            refreshAccountNames();
+        }
 
         if (browser != null && browser.isTextureReady()
                 && status.startsWith("SKUA PLAYER ONLINE")) {
@@ -315,6 +319,50 @@ public final class SkuaPlayerScreen extends Screen {
                 );
             }
         });
+    }
+
+    /**
+     * Polls each independent PlayerHost session for its live AQW username.
+     * This uses the session's own control URL and token rather than switching
+     * the active tools connection while another account is displayed.
+     */
+    private void refreshAccountNames() {
+        if (closing) {
+            return;
+        }
+
+        for (String runningAccountId : PlayerHostLauncher.getRunningAccountIds()) {
+            PlayerHostLauncher.LaunchResult session = PlayerHostLauncher.getSession(runningAccountId);
+            if (session == null || !accountStatusRequests.add(runningAccountId)) {
+                continue;
+            }
+
+            PlayerControlClient.getStatus(session.controlUrl(), session.controlToken(), response -> {
+                accountStatusRequests.remove(runningAccountId);
+                if (closing || response == null || !response.isJsonObject()) {
+                    return;
+                }
+
+                try {
+                    com.google.gson.JsonObject accountStatus = response.getAsJsonObject();
+                    boolean loggedIn = accountStatus.has("logged_in")
+                            && accountStatus.get("logged_in").getAsBoolean();
+                    String username = accountStatus.has("username")
+                            && !accountStatus.get("username").isJsonNull()
+                            ? accountStatus.get("username").getAsString()
+                            : "";
+
+                    if (loggedIn && !username.isBlank()) {
+                        SkuaPlayerBrowserSession.setGameUsername(runningAccountId, username);
+                        if (runningAccountId.equals(accountId)) {
+                            profileName = username;
+                        }
+                    }
+                } catch (RuntimeException ignored) {
+                    // A transient status response must not interrupt account switching.
+                }
+            });
+        }
     }
 
     private List<String> getAccountTabIds() {
