@@ -388,6 +388,42 @@ if ($LASTEXITCODE -ne 0) {
 $UpdatedCommit = (& git -C $ProjectRoot rev-parse --short HEAD 2>&1 | Out-String).Trim()
 Write-Host "[GIT] Building SkuaCraft commit $UpdatedCommit." -ForegroundColor Green
 
+# Ask for the install target before downloading tools or starting the build.
+$InstancePath = $null
+if ($FastInstall) {
+    Write-Host ""
+    Write-Host "[FAST BUILD] Select the Minecraft instance to install into." -ForegroundColor Cyan
+
+    $LastInstancePath = Get-LastUsedDirectory "last-instance-path"
+    if ([string]::IsNullOrWhiteSpace($LastInstancePath)) {
+        $InstancePath = Read-Host "Minecraft instance folder (the folder containing mods and config)"
+    }
+    else {
+        Write-Host "Last used: $LastInstancePath" -ForegroundColor DarkGray
+        $InstancePath = Read-Host "Minecraft instance folder (press Enter to reuse the path above)"
+        if ([string]::IsNullOrWhiteSpace($InstancePath)) {
+            $InstancePath = $LastInstancePath
+        }
+    }
+
+    $InstancePath = [Environment]::ExpandEnvironmentVariables($InstancePath.Trim().Trim('"').Trim("'"))
+    if ([string]::IsNullOrWhiteSpace($InstancePath)) {
+        throw "No Minecraft instance folder was provided."
+    }
+
+    $InstancePath = [IO.Path]::GetFullPath($InstancePath)
+    if (-not (Test-Path -LiteralPath $InstancePath -PathType Container)) {
+        throw "Minecraft instance folder does not exist: $InstancePath"
+    }
+
+    if (-not (Test-Path -LiteralPath (Join-Path $InstancePath "mods") -PathType Container) -and
+        -not (Test-Path -LiteralPath (Join-Path $InstancePath "config") -PathType Container)) {
+        throw "The selected folder does not look like a Minecraft instance (mods/config folder not found): $InstancePath"
+    }
+
+    Write-Host "[OK] Install target: $InstancePath" -ForegroundColor Green
+}
+
 Write-Host ""
 Write-Host "==============================================" -ForegroundColor DarkCyan
 Write-Host "             SKUA CRAFT BUILD" -ForegroundColor Cyan
@@ -517,32 +553,6 @@ Write-Host "[SUCCESS] PlayerHost published: $PlayerHostExecutable" -ForegroundCo
 if ($FastInstall) {
     Write-Host ""
     Write-Host "[FAST BUILD] Installing both outputs into one Minecraft instance." -ForegroundColor Cyan
-
-    $LastInstancePath = Get-LastUsedDirectory "last-instance-path"
-    if ([string]::IsNullOrWhiteSpace($LastInstancePath)) {
-        $InstancePath = Read-Host "Minecraft instance folder (the folder containing mods and config)"
-    }
-    else {
-        $InstancePath = Read-Host "Minecraft instance folder (press Enter to reuse '$LastInstancePath')"
-        if ([string]::IsNullOrWhiteSpace($InstancePath)) {
-            $InstancePath = $LastInstancePath
-        }
-    }
-
-    $InstancePath = [Environment]::ExpandEnvironmentVariables($InstancePath.Trim().Trim('"').Trim("'"))
-    if ([string]::IsNullOrWhiteSpace($InstancePath)) {
-        throw "No Minecraft instance folder was provided."
-    }
-
-    $InstancePath = [IO.Path]::GetFullPath($InstancePath)
-    if (-not (Test-Path -LiteralPath $InstancePath -PathType Container)) {
-        throw "Minecraft instance folder does not exist: $InstancePath"
-    }
-
-    if (-not (Test-Path -LiteralPath (Join-Path $InstancePath "mods") -PathType Container) -and
-        -not (Test-Path -LiteralPath (Join-Path $InstancePath "config") -PathType Container)) {
-        throw "The selected folder does not look like a Minecraft instance (mods/config folder not found): $InstancePath"
-    }
 
     $ModsDestination = Join-Path $InstancePath "mods"
     $HostDestination = Join-Path $InstancePath "config\skuacraft\player-host"
