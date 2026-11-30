@@ -47,49 +47,41 @@ public final class SkuaBrowserContextScope {
             throw new IllegalStateException("A Skua account browser is already being created on this render thread.");
         }
 
-        // Rinku's preload pool uses the shared CEF context. Temporarily disable it
-        // so its supported factory creates this browser through the context mixin.
-        boolean preloadEnabled = Rinku.getSettings().isBrowserPreloadEnabled();
-        if (preloadEnabled) {
+        // Rinku's preload pool is global and cannot safely supply browsers for
+        // account-specific CEF contexts. Keep it disabled for this game session.
+        if (Rinku.getSettings().isBrowserPreloadEnabled()) {
             Rinku.getSettings().setBrowserPreloadEnabled(false);
         }
 
+        CefRequestContext context = REQUEST_CONTEXTS.computeIfAbsent(
+                accountId,
+                SkuaBrowserContextScope::createRequestContext
+        );
+        if (context == null) {
+            throw new IllegalStateException("CEF could not create an isolated request context for account " + accountId + ".");
+        }
+
+        PENDING_CONTEXT.set(context);
+        CONTEXT_CONSUMED.set(Boolean.FALSE);
+
         try {
-            CefRequestContext context = REQUEST_CONTEXTS.computeIfAbsent(
-                    accountId,
-                    SkuaBrowserContextScope::createRequestContext
+            RinkuBrowser browser = Rinku.createBrowser(
+                    pageUrl,
+                    transparent,
+                    Math.max(1, width),
+                    Math.max(1, height)
             );
-            if (context == null) {
-                throw new IllegalStateException("CEF could not create an isolated request context for account " + accountId + ".");
-            }
-
-            PENDING_CONTEXT.set(context);
-            CONTEXT_CONSUMED.set(Boolean.FALSE);
-
-            try {
-                RinkuBrowser browser = Rinku.createBrowser(
-                        pageUrl,
-                        transparent,
-                        Math.max(1, width),
-                        Math.max(1, height)
+            if (!Boolean.TRUE.equals(CONTEXT_CONSUMED.get())) {
+                browser.close();
+                throw new IllegalStateException(
+                        "Rinku did not consume the isolated CEF context. The browser mixin was not applied."
                 );
-                if (!Boolean.TRUE.equals(CONTEXT_CONSUMED.get())) {
-                    browser.close();
-                    throw new IllegalStateException(
-                            "Rinku did not consume the isolated CEF context. The browser mixin was not applied."
-                    );
-                }
+            }
 
-                return browser;
-            } finally {
-                PENDING_CONTEXT.remove();
-                CONTEXT_CONSUMED.remove();
-            }
+            return browser;
         } finally {
-            // Restore the user's setting even when browser creation fails.
-            if (preloadEnabled) {
-                Rinku.getSettings().setBrowserPreloadEnabled(true);
-            }
+            PENDING_CONTEXT.remove();
+            CONTEXT_CONSUMED.remove();
         }
     }
 
