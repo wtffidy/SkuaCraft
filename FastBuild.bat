@@ -28,7 +28,6 @@ if not "%BUILD_EXIT%"=="0" (
 
 echo.
 echo [SUCCESS] SkuaCraft was built and installed.
-echo Installer output: "%SCRIPT_DIR%release"
 goto finish
 
 :build_failed
