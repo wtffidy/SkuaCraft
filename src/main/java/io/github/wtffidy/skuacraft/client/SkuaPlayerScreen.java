@@ -36,6 +36,7 @@ public final class SkuaPlayerScreen extends Screen {
     private String accountId;
     private String profileName;
     private RinkuBrowser browser;
+    private RinkuBrowser sizedBrowser;
     private String pageUrl = "";
     private String status = "Starting Skua player...";
     private boolean rinkuReady;
@@ -164,15 +165,26 @@ public final class SkuaPlayerScreen extends Screen {
             return;
         }
 
+        // Each Skua tab owns a different RinkuBrowser. The last dimensions belong
+        // to the previous browser, not the newly selected one. Background sessions
+        // are also deliberately reduced to 480x276, so force a full-size resize
+        // whenever the browser reference changes.
+        if (browser != sizedBrowser) {
+            requestedBrowserPixelWidth = 0;
+            requestedBrowserPixelHeight = 0;
+        }
+
         int pixelWidth = getBrowserPixelWidth();
         int pixelHeight = getBrowserPixelHeight();
         if (pixelWidth == requestedBrowserPixelWidth && pixelHeight == requestedBrowserPixelHeight) {
+            sizedBrowser = browser;
             return;
         }
 
         browser.resize(pixelWidth, pixelHeight);
         requestedBrowserPixelWidth = pixelWidth;
         requestedBrowserPixelHeight = pixelHeight;
+        sizedBrowser = browser;
     }
 
     private void tryOpenPlayer() {
@@ -442,6 +454,12 @@ public final class SkuaPlayerScreen extends Screen {
         accountId = nextAccountId;
         profileName = SkuaPlayerBrowserSession.getProfileName(accountId);
         browser = SkuaPlayerBrowserSession.getBrowser(accountId);
+        if (browser != null) {
+            // Re-focus and resize immediately instead of waiting for the host
+            // status callback. This keeps clicks responsive during a tab switch.
+            browser.setFocus(true);
+            resizeBrowser();
+        }
         hostReady = false;
         status = "SWITCHING TO " + profileName.toUpperCase(java.util.Locale.ROOT);
         startSelectedAccount();
