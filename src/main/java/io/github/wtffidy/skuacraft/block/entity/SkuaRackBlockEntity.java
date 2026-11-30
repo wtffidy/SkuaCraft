@@ -43,15 +43,20 @@ public final class SkuaRackBlockEntity extends BlockEntity implements Container 
         }
 
         String accountId = SkuaConsoleItem.assignAccountId(controller);
-        for (ItemStack stored : items) {
-            if (!stored.isEmpty() && accountId.equals(SkuaConsoleItem.getAccountId(stored))) {
-                return false;
-            }
-        }
+        boolean duplicateAccount = SkuaConsoleItem.hasOtherConsoleWithAccountId(player, controller, accountId)
+                || items.stream().anyMatch(stored -> !stored.isEmpty()
+                        && accountId.equals(SkuaConsoleItem.getAccountId(stored)));
 
         for (int slot = 0; slot < items.size(); slot++) {
             if (items.get(slot).isEmpty()) {
-                items.set(slot, controller.copyWithCount(1));
+                ItemStack storedController = controller.copyWithCount(1);
+                if (duplicateAccount) {
+                    // A copied console can carry the same NBT UUID. The rack bay
+                    // is a new physical instance, so give its stored copy a new ID.
+                    SkuaConsoleItem.assignNewAccountId(storedController);
+                }
+
+                items.set(slot, storedController);
                 if (selectedSlot < 0 || selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
                     selectedSlot = slot;
                 }
