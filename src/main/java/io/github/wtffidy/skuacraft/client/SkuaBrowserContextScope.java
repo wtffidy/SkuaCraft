@@ -53,6 +53,18 @@ public final class SkuaBrowserContextScope {
             Rinku.getSettings().setBrowserPreloadEnabled(false);
         }
 
+        // The default handheld is the primary browser and should use Rinku's
+        // normal shared CEF context. Keep isolated contexts only for additional
+        // accounts, where separate cookies and cache profiles are required.
+        if (PlayerHostLauncher.DEFAULT_ACCOUNT_ID.equals(accountId)) {
+            return Rinku.createBrowser(
+                    pageUrl,
+                    transparent,
+                    Math.max(1, width),
+                    Math.max(1, height)
+            );
+        }
+
         CefRequestContext context = REQUEST_CONTEXTS.computeIfAbsent(
                 accountId,
                 SkuaBrowserContextScope::createRequestContext
