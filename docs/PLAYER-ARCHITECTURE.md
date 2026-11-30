@@ -32,7 +32,11 @@ The MVS source is pinned as the vendor/MVS Git submodule. The .NET host referenc
 
 ### Minecraft client
 
-The mod registers the physical console and opens SkuaPlayerScreen on right-click. The screen reuses a singleton browser session, renders its texture and forwards input while focused. Closing the screen releases focus without closing the AQW browser or stopping the Skua host.
+Each physical console carries a persistent `SkuaAccountId` in its item data. The client keeps one RinkuBrowser session per console ID, renders the selected browser texture and forwards input while that account is focused. Closing the screen releases focus without closing the AQW browser or stopping its Skua host.
+
+The tab label is resolved from that account's own PlayerHost `/api/status` response and uses the live AQW username. The console's custom item name is only a fallback before the account logs in; the internal UUID is not intended for display.
+
+**Current isolation boundary:** every console already has its own PlayerHost process and account-specific Skua data directories, but Rinku's browser objects still use its global CEF request context. Browser cookies/site sessions are therefore shared until per-browser CEF request-context support is integrated safely. Do not describe browser authentication as isolated yet.
 
 ## Player host process
 
@@ -44,10 +48,10 @@ The host receives only two process arguments: a session-file path and a stop-fil
 
 1. Minecraft loads SkuaCraft and Rinku.
 2. Right-clicking the console opens the player screen.
-3. SkuaCraft starts or reuses SkuaCraft.PlayerHost.exe.
+3. SkuaCraft starts or reuses the SkuaCraft.PlayerHost.exe assigned to that console's account ID.
 4. The host initializes Skua Core, client files, RuffleHost and RuffleFlashUtil.
 5. Ruffle serves the Skua SWF and connects its ExternalInterface bridge.
-6. Rinku renders the live game page to a texture in Minecraft.
+6. Rinku renders that account's live game page to a texture in Minecraft.
 7. Mouse, keyboard and wheel input are routed to the browser while the player screen is open.
 8. Closing the handheld hides the display and releases focus; the browser and AQW session remain alive.
 9. Minecraft process shutdown signals the player host to exit.
