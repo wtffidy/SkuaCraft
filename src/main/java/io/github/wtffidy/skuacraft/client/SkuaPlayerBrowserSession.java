@@ -36,7 +36,7 @@ public final class SkuaPlayerBrowserSession {
             return;
         }
 
-        Minecraft.getInstance().execute(() -> {
+        Runnable createBrowser = () -> {
             synchronized (SkuaPlayerBrowserSession.class) {
                 BrowserSession session = BROWSERS.get(accountId);
                 if (session != null && pageUrl.equals(session.pageUrl())) {
@@ -56,7 +56,13 @@ public final class SkuaPlayerBrowserSession {
                 browser.setFocus(false);
                 BROWSERS.put(accountId, new BrowserSession(pageUrl, browser));
             }
-        });
+        };
+
+        if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) {
+            createBrowser.run();
+        } else {
+            Minecraft.getInstance().execute(createBrowser);
+        }
     }
 
     public static synchronized RinkuBrowser openOrReuse(String accountId, String requestedPageUrl, int width, int height) {
