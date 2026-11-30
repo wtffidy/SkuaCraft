@@ -73,8 +73,7 @@ public final class SkuaPlayerScreen extends Screen {
             return "Default Account";
         }
 
-        return "Account " + accountId.substring(0, Math.min(8, accountId.length()))
-                .toUpperCase(java.util.Locale.ROOT);
+        return "Skua Account";
     }
 
     @Override
@@ -444,7 +443,7 @@ public final class SkuaPlayerScreen extends Screen {
         profileName = SkuaPlayerBrowserSession.getProfileName(accountId);
         browser = SkuaPlayerBrowserSession.getBrowser(accountId);
         hostReady = false;
-        status = "SWITCHING TO ACCOUNT " + accountId.substring(0, Math.min(8, accountId.length())).toUpperCase();
+        status = "SWITCHING TO " + profileName.toUpperCase(java.util.Locale.ROOT);
         startSelectedAccount();
     }
 
