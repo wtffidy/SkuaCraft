@@ -555,7 +555,7 @@ finally {
 }
 
 if ($PlayerHostExitCode -ne 0) {
-    throw "PlayerHost publish failed with exit code $LASTEXITCODE."
+    throw "PlayerHost publish failed with exit code $PlayerHostExitCode."
 }
 
 if (-not (Test-Path -LiteralPath $PlayerHostExecutable -PathType Leaf)) {
