@@ -13,7 +13,7 @@ A remote-control dashboard for a separate desktop Skua process is not the produc
 - [x] Minecraft browser screen that renders the Rinku texture and forwards input
 - [x] Persistent browser session when the console is hidden and reopened
 - [x] Player-host launcher with a loopback session file and stop-file lifecycle
-- [x] MVS v1.0.6 pinned Git submodule
+- [x] MVS v1.0.7.1 pinned Git submodule
 - [x] .NET 10 host project referencing Skua Core and Skua.Flash.Ruffle
 - [x] Headless Skua settings, dialog and dispatcher adapters
 - [x] Skua client-file and plugin service registrations
