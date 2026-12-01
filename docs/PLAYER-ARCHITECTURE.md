@@ -20,7 +20,7 @@ The game instance must contain the Rinku library mod; its native Chromium runtim
 
 SkuaCraft leaves JCEF message-pump selection to Rinku/JCEF. Rinku configures the native runtime path, and JCEF selects the matching lifecycle and message-pump mode for that runtime.
 
-### MVS v1.0.6 player runtime
+### MVS v1.0.7.1 player runtime
 
 The MVS source is pinned as the vendor/MVS Git submodule. The .NET host references only Skua.Core and Skua.Flash.Ruffle, not the Avalonia desktop application.
 
