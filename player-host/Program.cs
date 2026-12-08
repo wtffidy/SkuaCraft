@@ -252,7 +252,7 @@ public static class Program
             throw new InvalidOperationException("The Ruffle scaling configuration changed; the responsive scaling patch was not applied.");
         }
 
-        const string loadedHandler = "        if (name === \"loaded\") { setStatus(\"\"); setTimeout(applyQuality, 0); setTimeout(applyTouchUi, 0); setTimeout(defaultCrowd, 0); setTimeout(defaultUntargetSelf, 0); }";
+        const string loadedHandler = "        if (name === \"loaded\") { setStatus(\"\"); clearLoadError(); setTimeout(applyQuality, 0); setTimeout(applyTouchUi, 0); setTimeout(defaultCrowd, 0); setTimeout(defaultUntargetSelf, 0); }";
         if (!bridge.Contains(loadedHandler, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("The Skua game-loaded callback changed; the AQW stage-fit patch was not applied.");

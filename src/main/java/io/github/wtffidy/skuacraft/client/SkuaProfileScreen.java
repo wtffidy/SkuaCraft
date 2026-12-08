@@ -1,6 +1,6 @@
 package io.github.wtffidy.skuacraft.client;
 
-import io.github.wtffidy.skuacraft.network.FabricNetwork;
+import io.github.wtffidy.skuacraft.client.FabricClientNetwork;
 import io.github.wtffidy.skuacraft.network.RenameConsolePacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -58,7 +58,7 @@ public final class SkuaProfileScreen extends Screen {
             return;
         }
 
-        FabricNetwork.sendToServer(new RenameConsolePacket(hand, name));
+        FabricClientNetwork.sendToServer(new RenameConsolePacket(hand, name));
         SkuaPlayerBrowserSession.setProfileName(accountId, name);
         minecraft.setScreen(null);
     }

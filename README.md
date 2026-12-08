@@ -3,7 +3,7 @@
 ### The real Skua player, living inside Minecraft.
 
 <p align="center">
-  <strong>Fabric 1.20.1 · Project Infinity 0.1 · Java 17</strong><br/>
+  <strong>Fabric 1.20.1 · Fabric Loader 0.16.14 · Java 17</strong><br/>
   A handheld in-world console for playing AdventureQuest Worlds with the Skua client.
 </p>
 
@@ -68,7 +68,7 @@ Every successful push to `main` now updates a rolling [latest main prerelease](h
 
 1. Download [SkuaCraft-Setup.exe](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft-Setup.exe) from the latest main prerelease.
 2. Run the installer and browse to your Minecraft Fabric instance folder. Select the instance root, the folder containing `mods` and `config`, not the `mods` folder itself.
-   - **CurseFabric:** open the modpack profile menu and choose **Open Folder**.
+   - **CurseForge:** open the modpack profile menu and choose **Open Folder**.
    - **Official Minecraft Launcher:** open **Installations**, find your Fabric profile, choose **Edit > More Options**, then open the **Game Directory**.
 3. Click Install. The installer places SkuaCraft and its required Rinku 3.0.4 dependency in `mods/`, and PlayerHost in `config/skuacraft/player-host/`.
 4. Launch Minecraft, equip the Skua Console and right-click it.
@@ -105,7 +105,7 @@ The mod JAR is copied into the repository's `build/` folder, PlayerHost is publi
 | Source | Role |
 | --- | --- |
 | [wtffidy/VibeSkua](https://github.com/wtffidy/VibeSkua) | Current client behaviour and API reference |
-| [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/v1.0.7) | Pinned Ruffle player host and portable Skua Core runtime |
+| [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/71a185692c99a0787afbd3590e1d39986ab75a23) | Pinned Ruffle player host and portable Skua Core runtime |
 | [Rinku](https://github.com/Keksuccino/Rinku) | Chromium browser surface for Minecraft |
 | [auqw/Scripts (Skua)](https://github.com/auqw/Scripts/tree/Skua) | Official upstream script catalogue, metadata, source files and update feed |
 

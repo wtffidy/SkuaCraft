@@ -1,10 +1,7 @@
 package io.github.wtffidy.skuacraft.network;
 
 import io.github.wtffidy.skuacraft.SkuaCraft;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.FriendlyByteBuf;
 
 public final class FabricNetwork {
     private FabricNetwork() { }
@@ -22,23 +19,5 @@ public final class FabricNetwork {
             RenameConsolePacket packet = RenameConsolePacket.decode(buffer);
             server.execute(() -> packet.handle(player));
         });
-    }
-
-    public static void sendToServer(RackEjectPacket packet) {
-        FriendlyByteBuf buffer = PacketByteBufs.create();
-        packet.encode(buffer);
-        ClientPlayNetworking.send(SkuaCraft.id("rack_eject"), buffer);
-    }
-
-    public static void sendToServer(RackSelectPacket packet) {
-        FriendlyByteBuf buffer = PacketByteBufs.create();
-        packet.encode(buffer);
-        ClientPlayNetworking.send(SkuaCraft.id("rack_select"), buffer);
-    }
-
-    public static void sendToServer(RenameConsolePacket packet) {
-        FriendlyByteBuf buffer = PacketByteBufs.create();
-        packet.encode(buffer);
-        ClientPlayNetworking.send(SkuaCraft.id("rename_console"), buffer);
     }
 }

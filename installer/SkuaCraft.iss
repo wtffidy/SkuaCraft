@@ -292,7 +292,7 @@ begin
     AfterPageID,
     'Choose your Minecraft instance',
     'Confirm the Fabric instance folder',
-    'The installer automatically detects CurseFabric profiles under curseforge\minecraft\Instances. If it cannot find them, it searches for other Minecraft\Instances folders on your local drives. You can still browse to a different instance.' + #13#10 + #13#10 +
+    'The installer automatically detects CurseForge profiles under curseforge\minecraft\Instances. If it cannot find them, it searches for other Minecraft\Instances folders on your local drives. You can still browse to a different instance.' + #13#10 + #13#10 +
     'CurseForge: open the modpack profile menu and choose Open Folder.' + #13#10 +
     'Official Launcher: Installations > your Fabric profile > Edit > More Options > Game Directory.',
     False,

@@ -1,6 +1,6 @@
 package io.github.wtffidy.skuacraft.client;
 
-import io.github.wtffidy.skuacraft.network.FabricNetwork;
+import io.github.wtffidy.skuacraft.client.FabricClientNetwork;
 import io.github.wtffidy.skuacraft.block.entity.SkuaRackBlockEntity;
 import io.github.wtffidy.skuacraft.network.RackEjectPacket;
 import io.github.wtffidy.skuacraft.network.RackSelectPacket;
@@ -112,7 +112,7 @@ public final class SkuaRackScreen extends Screen {
 
             if (button == 0) {
                 selectedSlot = slot.slot();
-                FabricNetwork.sendToServer(new RackSelectPacket(rackPosition, slot.slot()));
+                FabricClientNetwork.sendToServer(new RackSelectPacket(rackPosition, slot.slot()));
 
                 if (Screen.hasShiftDown()) {
                     Minecraft.getInstance().setScreen(new SkuaPlayerScreen(slot.accountId(), slot.profileName()));
@@ -126,7 +126,7 @@ public final class SkuaRackScreen extends Screen {
                 PlayerHostLauncher.stop(slot.accountId());
             }
 
-            FabricNetwork.sendToServer(new RackEjectPacket(rackPosition, slot.slot()));
+            FabricClientNetwork.sendToServer(new RackEjectPacket(rackPosition, slot.slot()));
             slots.set(index, new SkuaRackBlockEntity.AccountSlot(slot.slot(), "", ""));
             if (selectedSlot == slot.slot()) {
                 selectedSlot = slots.stream().filter(candidate -> !candidate.isEmpty())
