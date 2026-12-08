@@ -7,7 +7,7 @@ import io.github.wtffidy.skuacraft.item.SkuaConsoleItem;
 import io.github.wtffidy.skuacraft.network.FabricNetwork;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -24,24 +24,25 @@ public final class SkuaCraft implements ModInitializer {
     public static final String MOD_ID = "skuacraft";
 
     public static final Block SERVER_RACK_BLOCK = Registry.register(
-            Registries.BLOCK, id("server_rack"),
+            BuiltInRegistries.BLOCK, id("server_rack"),
             new SkuaRackBlock(BlockBehaviour.Properties.of().strength(3.5F, 6.0F).sound(SoundType.METAL))
     );
     public static final BlockEntityType<SkuaRackBlockEntity> SERVER_RACK_ENTITY = Registry.register(
-            Registries.BLOCK_ENTITY_TYPE, id("server_rack"),
+            BuiltInRegistries.BLOCK_ENTITY_TYPE, id("server_rack"),
             BlockEntityType.Builder.of(SkuaRackBlockEntity::new, SERVER_RACK_BLOCK).build(null)
     );
     public static final Item SERVER_RACK = Registry.register(
-            Registries.ITEM, id("server_rack"),
+            BuiltInRegistries.ITEM, id("server_rack"),
             new BlockItem(SERVER_RACK_BLOCK, new Item.Properties().stacksTo(1).rarity(Rarity.RARE))
     );
     public static final Item SKUA_CONSOLE = Registry.register(
-            Registries.ITEM, id("skua_console"),
+            BuiltInRegistries.ITEM, id("skua_console"),
             new SkuaConsoleItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
     );
     public static final CreativeModeTab SKUA_TAB = Registry.register(
-            Registries.CREATIVE_MODE_TAB, id("skuacraft"),
-            CreativeModeTab.builder().title(Component.translatable("itemGroup.skuacraft"))
+            BuiltInRegistries.CREATIVE_MODE_TAB, id("skuacraft"),
+            CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
+                    .title(Component.translatable("itemGroup.skuacraft"))
                     .icon(() -> new ItemStack(SKUA_CONSOLE))
                     .displayItems((parameters, output) -> {
                         output.accept(SKUA_CONSOLE);
