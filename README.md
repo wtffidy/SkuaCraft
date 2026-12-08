@@ -28,7 +28,7 @@ The browser session stays alive when the handheld is hidden, so reopening the co
 
 | Component | Target |
 | --- | --- |
-| Modpack | Project Infinity 0.1, release 0.0.52.1 |
+| Modpack | A Fabric 1.20.1 instance |
 | Minecraft | 1.20.1 |
 | Loader | Fabric Loader 0.16.x |
 | Java | 17 |

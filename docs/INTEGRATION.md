@@ -14,7 +14,7 @@ SkuaCraft hosts the real AQW + Skua runtime. It does not drive a separate VibeSk
 
 ## Pinned runtime source
 
-The repository pins [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/878cab09f598f802c6eac815c9dc77c24ecc84cb) as the vendor/MVS Git submodule.
+The repository pins [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/71a185692c99a0787afbd3590e1d39986ab75a23) as the vendor/MVS Git submodule.
 
 The embedded projects are:
 

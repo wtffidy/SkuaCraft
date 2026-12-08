@@ -13,22 +13,20 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 public final class SkuaRackBlock extends BaseEntityBlock {
@@ -58,8 +56,7 @@ public final class SkuaRackBlock extends BaseEntityBlock {
         }
 
         return (world, position, blockState, blockEntity) ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                        () -> () -> SkuaRackClientHooks.tick((SkuaRackBlockEntity) blockEntity));
+                SkuaRackClientHooks.tick((SkuaRackBlockEntity) blockEntity);
     }
 
     @Override
@@ -71,26 +68,19 @@ public final class SkuaRackBlock extends BaseEntityBlock {
 
         if (rack.hasOwner() && !rack.isOwner(player)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(
-                        Component.literal("This Skua rack belongs to another player."),
-                        true
-                );
+                player.displayClientMessage(Component.literal("This Skua rack belongs to another player."), true);
             }
             return InteractionResult.FAIL;
         }
 
         ItemStack heldStack = player.getItemInHand(hand);
-
         if (heldStack.getItem() instanceof SkuaConsoleItem) {
             if (level.isClientSide) {
                 return InteractionResult.SUCCESS;
             }
 
             if (!rack.insertController(heldStack, player)) {
-                player.displayClientMessage(
-                        Component.literal("This Skua rack is full or already contains that controller."),
-                        true
-                );
+                player.displayClientMessage(Component.literal("This Skua rack is full or already contains that controller."), true);
                 return InteractionResult.FAIL;
             }
 
@@ -127,7 +117,7 @@ public final class SkuaRackBlock extends BaseEntityBlock {
             }
 
             if (level.isClientSide) {
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SkuaRackClientHooks.openRack(position));
+                SkuaRackClientHooks.openRack(position);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
