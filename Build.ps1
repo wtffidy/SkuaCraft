@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$GradleVersion = "8.8"
+$GradleVersion = "8.11.1"
 $JdkVersion = "17.0.21.1+2"
 $JdkDistributionName = "jdk-$JdkVersion"
 $DistributionName = "gradle-$GradleVersion"
@@ -307,9 +307,9 @@ function Install-Gradle88 {
     Write-Host "[SKUA] Downloading the official Gradle $GradleVersion distribution..."
 
     Invoke-WebRequest -Uri $DistributionUrl -OutFile $ArchivePath -UseBasicParsing
-    # Official Gradle 8.8 binary distribution checksum:
+    # Official Gradle 8.11.1 binary distribution checksum:
     # https://gradle.org/release-checksums/
-    $ExpectedHash = "a4b4158601f8636cdeeab09bd76afb640030bb5b144aafe261a5e8af027dc612"
+    $ExpectedHash = "f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6"
     $ActualHash = (Get-FileHash -Path $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
 
     if ($ActualHash -ne $ExpectedHash) {
