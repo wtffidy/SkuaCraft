@@ -3,13 +3,13 @@
 ### The real Skua player, living inside Minecraft.
 
 <p align="center">
-  <strong>Forge 1.20.1 · Project Infinity 0.1 · Java 17</strong><br/>
+  <strong>Fabric 1.20.1 · Project Infinity 0.1 · Java 17</strong><br/>
   A handheld in-world console for playing AdventureQuest Worlds with the Skua client.
 </p>
 
 <p align="center">
   <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.20.1-3C8527?style=for-the-badge&logo=minecraft&logoColor=white" />
-  <img alt="Forge" src="https://img.shields.io/badge/Forge-47.4.28-orange?style=for-the-badge" />
+  <img alt="Fabric" src="https://img.shields.io/badge/Fabric-0.16.x-orange?style=for-the-badge" />
   <img alt="Java" src="https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" />
   <img alt="Status" src="https://img.shields.io/badge/Status-Embedded%20Player-8B5CF6?style=for-the-badge" />
 </p>
@@ -30,10 +30,10 @@ The browser session stays alive when the handheld is hidden, so reopening the co
 | --- | --- |
 | Modpack | Project Infinity 0.1, release 0.0.52.1 |
 | Minecraft | 1.20.1 |
-| Loader | Forge 47.4.28 |
+| Loader | Fabric Loader 0.16.x |
 | Java | 17 |
-| Browser surface | Rinku 3.0.4 for Forge 1.20.1 |
-| Player host | MVS v1.0.7.1 Ruffle + Skua Core, .NET 10 |
+| Browser surface | Rinku 3.0.4 Fabric for Minecraft 1.20.1 |
+| Player host | MVS v2.0.0 Ruffle + Skua Core, .NET 10 |
 | Initial platform | Windows x64 |
 
 ## 🧠 How the player is assembled
@@ -44,7 +44,7 @@ The browser session stays alive when the handheld is hidden, so reopening the co
 - **Skua Core** provides the real IScriptInterface, bot APIs, script manager and runtime.
 - **SkuaCraft** owns the handheld, in-game display, input forwarding and Minecraft lifecycle.
 
-The MVS v1.0.7.1 source is pinned as a Git submodule at vendor/MVS. The desktop VibeSkua ActiveX/WinForms Flash window is not launched or shown.
+The MVS v2.0.0 source is pinned as a Git submodule at vendor/MVS. The desktop VibeSkua ActiveX/WinForms Flash window is not launched or shown.
 
 ## 🗄️ Multi-account server rack
 
@@ -58,7 +58,7 @@ The Skua Server Rack is a six-bay block for keeping several handheld account pro
 
 Sneak + right-click a handheld to rename its profile. Names are stored on the controller, shown in the rack's six account bays, and never contain account passwords or browser session secrets.
 
-The rack starts its installed account sessions in the background while its chunk is loaded on the local client. The selected account's live Rinku texture is rendered on the small AQW panel on the rack's front. The default concurrent-session limit is six and can be changed with `player.maxRunningSessions` in `config/skuacraft-client.toml` (range 1–12). Running several AQW clients consumes additional CPU and memory.
+The rack starts its installed account sessions in the background while its chunk is loaded on the local client. The selected account's live Rinku texture is rendered on the small AQW panel on the rack's front. The default concurrent-session limit is six and can be changed with `player.maxRunningSessions` in `config/skuacraft-client.properties` (range 1–12). Running several AQW clients consumes additional CPU and memory.
 
 In the rack manager, left-click a bay to select its live front-panel display. Shift+left-click opens that account in the full Skua player screen for input. Right-click ejects the selected controller without stopping it; Ctrl+right-click stops it before ejecting. In multiplayer, the rack is owned by the player who placed it (or the first player to claim an unowned rack). Only that owner's client starts its account hosts and displays its live game feed; other clients see the rack model without launching duplicate account processes.
 
@@ -67,13 +67,13 @@ In the rack manager, left-click a bay to select its live front-panel display. Sh
 Every successful push to `main` now updates a rolling [latest main prerelease](https://github.com/wtffidy/SkuaCraft/releases/tag/main-latest). It contains the guided Windows installer and individual downloads with stable filenames, so the download links do not change between builds. Versioned releases are published separately from `v*` tags on the [Releases page](https://github.com/wtffidy/SkuaCraft/releases). To create one manually, open **Actions → Release SkuaCraft → Run workflow**. You can enter an exact version, choose the next build number, promote alpha to beta, or publish the `1.0.0` stable release.
 
 1. Download [SkuaCraft-Setup.exe](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft-Setup.exe) from the latest main prerelease.
-2. Run the installer and browse to your Minecraft Forge instance folder. Select the instance root, the folder containing `mods` and `config`, not the `mods` folder itself.
-   - **CurseForge:** open the modpack profile menu and choose **Open Folder**.
-   - **Official Minecraft Launcher:** open **Installations**, find your Forge profile, choose **Edit > More Options**, then open the **Game Directory**.
+2. Run the installer and browse to your Minecraft Fabric instance folder. Select the instance root, the folder containing `mods` and `config`, not the `mods` folder itself.
+   - **CurseFabric:** open the modpack profile menu and choose **Open Folder**.
+   - **Official Minecraft Launcher:** open **Installations**, find your Fabric profile, choose **Edit > More Options**, then open the **Game Directory**.
 3. Click Install. The installer places SkuaCraft and its required Rinku 3.0.4 dependency in `mods/`, and PlayerHost in `config/skuacraft/player-host/`.
 4. Launch Minecraft, equip the Skua Console and right-click it.
 
-The installer does not overwrite SkuaCraft's existing configuration or saved login data. It is designed for Windows x64 and Forge 1.20.1. Advanced users can download the [standalone mod JAR](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft.jar), [Rinku dependency](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/Rinku-3.0.4.jar) and [PlayerHost ZIP](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft-PlayerHost-win-x64.zip) from the same rolling prerelease.
+The installer does not overwrite SkuaCraft's existing configuration or saved login data. It is designed for Windows x64 and Fabric 1.20.1. Advanced users can download the [standalone mod JAR](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft.jar), [Rinku dependency](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/Rinku-3.0.4.jar) and [PlayerHost ZIP](https://github.com/wtffidy/SkuaCraft/releases/download/main-latest/SkuaCraft-PlayerHost-win-x64.zip) from the same rolling prerelease.
 
 ## 🛠️ Build from source
 
@@ -105,7 +105,7 @@ The mod JAR is copied into the repository's `build/` folder, PlayerHost is publi
 | Source | Role |
 | --- | --- |
 | [wtffidy/VibeSkua](https://github.com/wtffidy/VibeSkua) | Current client behaviour and API reference |
-| [Arglax/MVS v1.0.7.1](https://github.com/Arglax/MVS/tree/v1.0.7) | Pinned Ruffle player host and portable Skua Core runtime |
+| [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/v1.0.7) | Pinned Ruffle player host and portable Skua Core runtime |
 | [Rinku](https://github.com/Keksuccino/Rinku) | Chromium browser surface for Minecraft |
 | [auqw/Scripts (Skua)](https://github.com/auqw/Scripts/tree/Skua) | Official upstream script catalogue, metadata, source files and update feed |
 

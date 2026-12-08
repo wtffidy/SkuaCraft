@@ -27,7 +27,7 @@ public final class SkuaRackBlockEntity extends BlockEntity implements Container 
     private UUID ownerId;
 
     public SkuaRackBlockEntity(BlockPos position, BlockState state) {
-        super(SkuaCraft.SERVER_RACK_ENTITY.get(), position, state);
+        super(SkuaCraft.SERVER_RACK_ENTITY, position, state);
     }
 
     public boolean insertController(ItemStack controller, Player player) {

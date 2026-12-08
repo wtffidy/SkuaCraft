@@ -126,7 +126,7 @@ public final class PlayerHostManager {
                     INSTANCES.remove(accountId, current);
                 }
 
-                int maxSessions = SkuaCraftConfig.MAX_RUNNING_SESSIONS.get();
+                int maxSessions = SkuaCraftConfig.MAX_RUNNING_SESSIONS;
                 int activeSessions = (int) INSTANCES.values().stream()
                         .filter(PlayerHostInstance::reservesCapacity)
                         .count();

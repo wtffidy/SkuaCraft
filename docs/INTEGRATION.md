@@ -6,7 +6,7 @@ SkuaCraft hosts the real AQW + Skua runtime. It does not drive a separate VibeSk
 
 | Layer | Implementation | Responsibility |
 | --- | --- | --- |
-| Minecraft UI | Forge 1.20.1 | Handheld item, player screen, mouse and keyboard input |
+| Minecraft UI | Fabric 1.20.1 | Handheld item, player screen, mouse and keyboard input |
 | Browser surface | Rinku 3.0.4 | Chromium view rendered to a Minecraft texture |
 | Flash player | Ruffle WebAssembly | Render the Skua SWF |
 | Player host | MVS Skua.Flash.Ruffle | Local page, HTTP/WS proxy, ExternalInterface bridge |
@@ -14,7 +14,7 @@ SkuaCraft hosts the real AQW + Skua runtime. It does not drive a separate VibeSk
 
 ## Pinned runtime source
 
-The repository pins [Arglax/MVS v1.0.7.1](https://github.com/Arglax/MVS/tree/v1.0.7.1) as the vendor/MVS Git submodule.
+The repository pins [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/878cab09f598f802c6eac815c9dc77c24ecc84cb) as the vendor/MVS Git submodule.
 
 The embedded projects are:
 

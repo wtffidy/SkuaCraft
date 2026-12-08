@@ -263,7 +263,7 @@ begin
       wpWelcome,
       'Choose your Minecraft profile',
       'Multiple Minecraft profiles were found',
-      'Select the Forge profile where SkuaCraft should be installed. The installer will put the mod in that profile''s mods folder and PlayerHost under its config folder.',
+      'Select the Fabric profile where SkuaCraft should be installed. The installer will put the mod in that profile''s mods folder and PlayerHost under its config folder.',
       True,
       False
     );
@@ -291,10 +291,10 @@ begin
   InstancePage := CreateInputDirPage(
     AfterPageID,
     'Choose your Minecraft instance',
-    'Confirm the Forge instance folder',
-    'The installer automatically detects CurseForge profiles under curseforge\minecraft\Instances. If it cannot find them, it searches for other Minecraft\Instances folders on your local drives. You can still browse to a different instance.' + #13#10 + #13#10 +
+    'Confirm the Fabric instance folder',
+    'The installer automatically detects CurseFabric profiles under curseforge\minecraft\Instances. If it cannot find them, it searches for other Minecraft\Instances folders on your local drives. You can still browse to a different instance.' + #13#10 + #13#10 +
     'CurseForge: open the modpack profile menu and choose Open Folder.' + #13#10 +
-    'Official Launcher: Installations > your Forge profile > Edit > More Options > Game Directory.',
+    'Official Launcher: Installations > your Fabric profile > Edit > More Options > Game Directory.',
     False,
     ''
   );

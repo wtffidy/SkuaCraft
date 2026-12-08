@@ -4,9 +4,6 @@ import io.github.wtffidy.skuacraft.block.entity.SkuaRackBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
 
 public record RackSelectPacket(BlockPos position, int slot) {
     public void encode(FriendlyByteBuf buffer) {
@@ -18,21 +15,13 @@ public record RackSelectPacket(BlockPos position, int slot) {
         return new RackSelectPacket(buffer.readBlockPos(), buffer.readVarInt());
     }
 
-    public static void handle(RackSelectPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player == null || packet.slot < 0 || packet.slot >= SkuaRackBlockEntity.SLOT_COUNT) {
-                return;
-            }
+    public void handle(ServerPlayer player) {
+        if (slot < 0 || slot >= SkuaRackBlockEntity.SLOT_COUNT
+                || !(player.level().getBlockEntity(position) instanceof SkuaRackBlockEntity rack)
+                || !rack.isOwner(player) || !rack.stillValid(player)) {
+            return;
+        }
 
-            if (!(player.level().getBlockEntity(packet.position) instanceof SkuaRackBlockEntity rack)
-                    || !rack.isOwner(player) || !rack.stillValid(player)) {
-                return;
-            }
-
-            rack.setSelectedSlot(packet.slot);
-        });
-        context.setPacketHandled(true);
+        rack.setSelectedSlot(slot);
     }
 }

@@ -9,8 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.UUID;
 
@@ -123,12 +123,10 @@ public final class SkuaConsoleItem extends Item {
         if (level.isClientSide) {
             if (player.isShiftKeyDown()) {
                 String profileName = getProfileName(stack);
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                        () -> () -> SkuaClientHooks.openProfileEditor(accountId, hand, profileName));
+                SkuaClientHooks.openProfileEditor(accountId, hand, profileName);
             } else {
                 String profileName = getProfileName(stack);
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                        () -> () -> SkuaClientHooks.openConsole(accountId, profileName));
+                SkuaClientHooks.openConsole(accountId, profileName);
             }
         }
 

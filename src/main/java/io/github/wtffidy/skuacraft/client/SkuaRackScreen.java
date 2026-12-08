@@ -1,6 +1,6 @@
 package io.github.wtffidy.skuacraft.client;
 
-import io.github.wtffidy.skuacraft.SkuaCraft;
+import io.github.wtffidy.skuacraft.network.FabricNetwork;
 import io.github.wtffidy.skuacraft.block.entity.SkuaRackBlockEntity;
 import io.github.wtffidy.skuacraft.network.RackEjectPacket;
 import io.github.wtffidy.skuacraft.network.RackSelectPacket;
@@ -9,13 +9,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public final class SkuaRackScreen extends Screen {
     private static final int BACKGROUND = 0xFF080D14;
     private static final int PANEL = 0xFF131D29;
@@ -112,7 +112,7 @@ public final class SkuaRackScreen extends Screen {
 
             if (button == 0) {
                 selectedSlot = slot.slot();
-                SkuaCraft.NETWORK.sendToServer(new RackSelectPacket(rackPosition, slot.slot()));
+                FabricNetwork.sendToServer(new RackSelectPacket(rackPosition, slot.slot()));
 
                 if (Screen.hasShiftDown()) {
                     Minecraft.getInstance().setScreen(new SkuaPlayerScreen(slot.accountId(), slot.profileName()));
@@ -126,7 +126,7 @@ public final class SkuaRackScreen extends Screen {
                 PlayerHostLauncher.stop(slot.accountId());
             }
 
-            SkuaCraft.NETWORK.sendToServer(new RackEjectPacket(rackPosition, slot.slot()));
+            FabricNetwork.sendToServer(new RackEjectPacket(rackPosition, slot.slot()));
             slots.set(index, new SkuaRackBlockEntity.AccountSlot(slot.slot(), "", ""));
             if (selectedSlot == slot.slot()) {
                 selectedSlot = slots.stream().filter(candidate -> !candidate.isEmpty())

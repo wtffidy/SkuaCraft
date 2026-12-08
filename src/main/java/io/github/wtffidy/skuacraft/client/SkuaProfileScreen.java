@@ -1,6 +1,6 @@
 package io.github.wtffidy.skuacraft.client;
 
-import io.github.wtffidy.skuacraft.SkuaCraft;
+import io.github.wtffidy.skuacraft.network.FabricNetwork;
 import io.github.wtffidy.skuacraft.network.RenameConsolePacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -8,11 +8,11 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.lwjgl.glfw.GLFW;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public final class SkuaProfileScreen extends Screen {
     private static final int PANEL = 0xFF131D29;
     private static final int EDGE = 0xFF324658;
@@ -58,7 +58,7 @@ public final class SkuaProfileScreen extends Screen {
             return;
         }
 
-        SkuaCraft.NETWORK.sendToServer(new RenameConsolePacket(hand, name));
+        FabricNetwork.sendToServer(new RenameConsolePacket(hand, name));
         SkuaPlayerBrowserSession.setProfileName(accountId, name);
         minecraft.setScreen(null);
     }

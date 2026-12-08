@@ -10,7 +10,7 @@ $ReleaseDirectory = Join-Path $ProjectRoot "release"
 $PlayerHostDirectory = Join-Path $ProjectRoot "player-host\publish\win-x64"
 $GradleFile = Join-Path $ProjectRoot "build.gradle"
 $ModOutputDirectory = Join-Path $ProjectRoot "build\libs"
-$RinkuCacheDirectory = Join-Path $env:USERPROFILE ".gradle\caches\modules-2\files-2.1\curse.maven\rinku-1366156\8745377"
+$RinkuCacheDirectory = Join-Path $env:USERPROFILE ".gradle\caches\modules-2\files-2.1\maven.modrinth\bQhBuv7x\1zdtLzQh"
 
 function Get-InnoSetupCompiler {
     $Candidates = @(
@@ -64,7 +64,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $PlayerHostDirectory "SkuaCraft.Play
 
 $RinkuJars = @(Get-ChildItem -LiteralPath $RinkuCacheDirectory -Filter "*.jar" -File -Recurse -ErrorAction SilentlyContinue)
 if ($RinkuJars.Count -eq 0) {
-    throw "Rinku 3.0.4 was not found in the Gradle CurseMaven cache at '$RinkuCacheDirectory'."
+    throw "Rinku 3.0.4 Fabric was not found in the Gradle Modrinth Maven cache at '$RinkuCacheDirectory'."
 }
 if ($RinkuJars.Count -gt 1) {
     $RinkuJars = @($RinkuJars | Sort-Object LastWriteTimeUtc -Descending)

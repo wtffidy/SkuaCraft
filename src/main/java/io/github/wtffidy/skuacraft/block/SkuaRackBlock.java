@@ -53,7 +53,7 @@ public final class SkuaRackBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!level.isClientSide || type != SkuaCraft.SERVER_RACK_ENTITY.get()) {
+        if (!level.isClientSide || type != SkuaCraft.SERVER_RACK_ENTITY) {
             return null;
         }
 

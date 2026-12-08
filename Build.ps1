@@ -430,7 +430,7 @@ Write-Host "==============================================" -ForegroundColor Dar
 Write-Host "             SKUA CRAFT BUILD" -ForegroundColor Cyan
 Write-Host "==============================================" -ForegroundColor DarkCyan
 Write-Host "Project: $ProjectRoot"
-Write-Host "Target:  Minecraft 1.20.1 / Forge 47.4.28"
+Write-Host "Target:  Minecraft 1.20.1 / Fabric Loader 0.16.x"
 Write-Host ""
 
 $JavaHome = Get-Java17Home

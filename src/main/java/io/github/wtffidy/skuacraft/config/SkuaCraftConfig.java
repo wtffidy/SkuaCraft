@@ -1,49 +1,49 @@
 package io.github.wtffidy.skuacraft.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
+import net.fabricmc.loader.api.FabricLoader;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 
 public final class SkuaCraftConfig {
-    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+    private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("skuacraft-client.properties");
+    private static final Properties VALUES = new Properties();
+    public static volatile int MAX_RUNNING_SESSIONS = 6;
+    public static volatile String PLAYER_HOST_EXECUTABLE = "config/skuacraft/player-host/SkuaCraft.PlayerHost.exe";
 
-    public static final ForgeConfigSpec.ConfigValue<String> PLAYER_HOST_EXECUTABLE;
-    public static final ForgeConfigSpec.IntValue MAX_RUNNING_SESSIONS;
-    public static final ForgeConfigSpec SPEC;
+    private SkuaCraftConfig() { }
 
-    static {
-        BUILDER.push("player");
-
-        PLAYER_HOST_EXECUTABLE = BUILDER
-                .comment("Path to SkuaCraft.PlayerHost.exe. Relative paths are resolved from the Minecraft instance directory.")
-                .define("playerHostExecutable", "config/skuacraft/player-host/SkuaCraft.PlayerHost.exe");
-
-        MAX_RUNNING_SESSIONS = BUILDER
-                .comment("Maximum number of local Skua PlayerHost accounts that may run at once. Each account uses its own profile.")
-                .defineInRange("maxRunningSessions", 6, 1, 12);
-
-        BUILDER.pop();
-        SPEC = BUILDER.build();
+    public static synchronized void load() {
+        try {
+            if (Files.exists(CONFIG_FILE)) {
+                try (var stream = Files.newInputStream(CONFIG_FILE)) {
+                    VALUES.load(stream);
+                }
+            }
+            MAX_RUNNING_SESSIONS = parseInt(VALUES.getProperty("player.maxRunningSessions"), 6, 1, 12);
+            PLAYER_HOST_EXECUTABLE = VALUES.getProperty("player.playerHostExecutable", PLAYER_HOST_EXECUTABLE).trim();
+            VALUES.setProperty("player.maxRunningSessions", Integer.toString(MAX_RUNNING_SESSIONS));
+            VALUES.setProperty("player.playerHostExecutable", PLAYER_HOST_EXECUTABLE);
+            try (var stream = Files.newOutputStream(CONFIG_FILE)) {
+                VALUES.store(stream, "SkuaCraft client configuration");
+            }
+        } catch (IOException exception) {
+            throw new IllegalStateException("Could not load SkuaCraft configuration: " + CONFIG_FILE, exception);
+        }
     }
 
-    private SkuaCraftConfig() {
-    }
-
-    public static void register() {
-        ModLoadingContext.get().registerConfig(
-                ModConfig.Type.CLIENT,
-                SPEC,
-                "skuacraft-client.toml"
-        );
+    private static int parseInt(String value, int fallback, int minimum, int maximum) {
+        try {
+            return Math.max(minimum, Math.min(maximum, Integer.parseInt(value)));
+        } catch (RuntimeException exception) {
+            return fallback;
+        }
     }
 
     public static Path getPlayerHostExecutable(Path gameDirectory) {
-        Path configuredPath = Path.of(PLAYER_HOST_EXECUTABLE.get().trim());
-
-        return configuredPath.isAbsolute()
-                ? configuredPath.normalize()
-                : gameDirectory.resolve(configuredPath).normalize();
+        Path configuredPath = Path.of(PLAYER_HOST_EXECUTABLE);
+        return configuredPath.isAbsolute() ? configuredPath.normalize() : gameDirectory.resolve(configuredPath).normalize();
     }
 }

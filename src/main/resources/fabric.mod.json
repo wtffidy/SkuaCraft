@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "skuacraft",
+  "version": "${version}",
+  "name": "SkuaCraft",
+  "description": "The real AQW game and Skua runtime, hosted inside a Minecraft handheld console.",
+  "authors": ["wtffidy"],
+  "contact": {
+    "homepage": "https://github.com/wtffidy/SkuaCraft",
+    "sources": "https://github.com/wtffidy/SkuaCraft"
+  },
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.wtffidy.skuacraft.SkuaCraft"],
+    "client": ["io.github.wtffidy.skuacraft.client.SkuaCraftClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "rinku": ">=3.0.4"
+  }
+}
