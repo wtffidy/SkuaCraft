@@ -33,7 +33,7 @@ The browser session stays alive when the handheld is hidden, so reopening the co
 | Loader | Fabric Loader 0.16.x |
 | Java | 17 |
 | Browser surface | Rinku 3.0.4 Fabric for Minecraft 1.20.1 |
-| Player host | MVS v2.0.0 Ruffle + Skua Core, .NET 10 |
+| Player host | MVS v2.2.0 Ruffle + Skua Core, .NET 10 |
 | Initial platform | Windows x64 |
 
 ## 🧠 How the player is assembled
@@ -44,7 +44,7 @@ The browser session stays alive when the handheld is hidden, so reopening the co
 - **Skua Core** provides the real IScriptInterface, bot APIs, script manager and runtime.
 - **SkuaCraft** owns the handheld, in-game display, input forwarding and Minecraft lifecycle.
 
-The MVS v2.0.0 source is pinned as a Git submodule at vendor/MVS. The desktop VibeSkua ActiveX/WinForms Flash window is not launched or shown.
+The MVS v2.2.0 source is pinned as a Git submodule at vendor/MVS. The desktop VibeSkua ActiveX/WinForms Flash window is not launched or shown.
 
 ## 🗄️ Multi-account server rack
 
@@ -105,7 +105,7 @@ The mod JAR is copied into the repository's `build/` folder, PlayerHost is publi
 | Source | Role |
 | --- | --- |
 | [wtffidy/VibeSkua](https://github.com/wtffidy/VibeSkua) | Current client behaviour and API reference |
-| [Arglax/MVS v2.0.0](https://github.com/Arglax/MVS/tree/71a185692c99a0787afbd3590e1d39986ab75a23) | Pinned Ruffle player host and portable Skua Core runtime |
+| [Arglax/MVS v2.2.0](https://github.com/Arglax/MVS/tree/c93508c015bd7e49d330e635a5b7cae5c2ec70c2) | Pinned Ruffle player host and portable Skua Core runtime |
 | [Rinku](https://github.com/Keksuccino/Rinku) | Chromium browser surface for Minecraft |
 | [auqw/Scripts (Skua)](https://github.com/auqw/Scripts/tree/Skua) | Official upstream script catalogue, metadata, source files and update feed |
 
